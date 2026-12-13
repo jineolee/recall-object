@@ -1,0 +1,24 @@
+<!-- Writing controls inserted into the shared shipping form in box.html. -->
+<template id="archive-editor">
+    <textarea
+        id="writing"
+        aria-label="Your memory description"
+        placeholder="write..."
+        required
+        maxlength="10000"
+        hidden
+    ></textarea>
+</template>
+
+<template id="archive-actions">
+    <button id="complete" type="submit" hidden>Complete</button>
+    <p id="feedback" role="status" hidden></p>
+</template>
+
+<template id="archive-write">
+    <button id="write" type="button">write</button>
+</template>
+
+<template id="archive-back">
+    <button id="leave-writing" type="button" hidden>Return to the box</button>
+</template>

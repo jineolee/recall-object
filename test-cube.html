@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 300vh;
+            margin: 0;
+        }
+
+        .scene {
+            width: 200px;
+            height: 200px;
+            margin: 80px;
+            perspective: 400px;
+            position: sticky;
+            top: 80px;
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: translateZ(-100px);
+        }
+
+        .cube__face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 1px solid black;
+            line-height: 200px;
+            font-size: 40px;
+            text-align: center;
+        }
+
+        .cube__face--front {
+            transform: rotateY(0deg) translateZ(100px);
+            background: rgb(206, 249, 50);
+        }
+
+        .cube__face--back {
+            transform: rotateY(180deg) translateZ(100px);
+            background: rgb(3, 129, 237);
+        }
+
+        .cube__face--left {
+            transform: rotateY(-90deg) translateZ(100px);
+            background: rgb(255, 159, 243);
+        }
+
+        .cube__face--right {
+            transform: rotateY(90deg) translateZ(100px);
+            background: rgb(251, 209, 44);
+        }
+
+        .cube__face--top {
+            transform: rotateX(90deg) translateZ(100px);
+            background: rgb(255, 12, 49);
+        }
+
+        .cube__face--bottom {
+            transform: rotateX(-90deg) translateZ(100px);
+            background: rgb(174, 120, 210);
+        }
+
+        label {
+            margin-right: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="scene">
+        <div class="cube">
+            <div class="cube__face cube__face--front">Front</div>
+            <div class="cube__face cube__face--back">Back</div>
+            <div class="cube__face cube__face--left">Left</div>
+            <div class="cube__face cube__face--right">Right</div>
+            <div class="cube__face cube__face--top">Top</div>
+            <div class="cube__face cube__face--bottom">Bottom</div>
+        </div>
+    </div>
+
+    <script>
+        const cube = document.querySelector('.cube');
+
+        const rotations = [
+            { x: -90, y: 0 },    // Top
+            { x: 0, y: 0 },      // Front
+            { x: 0, y: -90 },    // Right
+            { x: 0, y: -180 },   // Back
+            { x: 0, y: -270 },   // Left
+            { x: 90, y: -360 }  // Bottom
+        ];
+
+        window.addEventListener('scroll', () => {
+            const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+
+            const progress = Math.min(window.scrollY / maxScroll, 1);
+
+            const position = progress * (rotations.length - 1);
+            const index = Math.min(Math.floor(position), rotations.length - 2);
+            const t = position - index;
+
+            const current = rotations[index];
+            const next = rotations[index + 1];
+
+            const x = current.x + (next.x - current.x) * t;
+            const y = current.y + (next.y - current.y) * t;
+
+            cube.style.transform =
+                `translateZ(-100px) rotateX(${x}deg) rotateY(${y}deg)`;
+        });
+    </script>
+</body>
+
+
+</html>

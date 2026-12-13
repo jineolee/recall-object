@@ -1,0 +1,186 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed&family=IBM+Plex+Sans+KR&family=Stint+Ultra+Condensed&display=swap');
+
+:root {
+    --blue: #2538b6;
+    --paper: #e7dace;
+    --size: min(56vw, 225px, 30dvh);
+    --half: calc(var(--size)/2)
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: #c2aa88;
+    color: var(--blue);
+    font-family: 'IBM Plex Sans KR', sans-serif;
+    font-size: 16px
+}
+
+button,
+input,
+textarea {
+    font: inherit;
+    color: inherit
+}
+
+button {
+    cursor: pointer
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 3px solid #fa3523;
+    outline-offset: -3px
+}
+
+[hidden] {
+    display: none !important
+}
+
+#app {
+    height: 100svh;
+    height: 100dvh;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    overflow: hidden
+}
+
+
+header {
+    height: 40px;
+    flex-shrink: 0;
+    background: #f6f6f6;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 16px;
+    color: #000
+}
+
+header>img {
+    width: 35px;
+    height: 22px;
+    object-fit: contain
+}
+
+.brand {
+    font: 32px/.8 'Stint Ultra Condensed', serif;
+    letter-spacing: -1.6px
+}
+
+header button {
+    margin-left: auto;
+    border: 0;
+    background: none;
+    color: #111;
+    font-size: 22px;
+    padding: 4px
+}
+
+nav {
+    position: absolute;
+    z-index: 20;
+    right: 0;
+    top: 40px;
+    background: var(--paper);
+    padding: 16px;
+    border: 1px solid;
+    display: grid;
+    gap: 12px
+}
+
+nav button {
+    background: none;
+    border: 1px solid;
+    padding: 10px
+}
+
+
+.sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%)
+}
+
+#desktop {
+    display: none
+}
+
+@media(min-width:701px) {
+    body {
+        background: #c2aa88
+    }
+
+    #app {
+        display: none
+    }
+
+    #desktop {
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #191713;
+        padding: 32px
+    }
+
+    #desktop>img {
+        width: 60px
+    }
+
+    #desktop h1 {
+        font: 64px 'Stint Ultra Condensed', serif;
+        margin: 20px
+    }
+
+    #desktop p {
+        line-height: 1.6
+    }
+
+    #qr {
+        padding: 16px;
+        background: #fff
+    }
+
+    #qr img {
+        display: block
+    }
+
+    #address {
+        font-size: 12px;
+        max-width: 500px;
+        overflow-wrap: anywhere
+    }
+}
+
+
+@media(prefers-reduced-motion:reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important
+    }
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(6px)
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0)
+    }
+}

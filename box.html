@@ -1,0 +1,75 @@
+<section id="work" hidden>
+    <header>
+        <img src="assets/figma/imgGroup30.svg" alt="" />
+        <span class="brand">Recall Objects</span>
+        <button id="menu" aria-label="Open menu" aria-expanded="false">☰</button>
+    </header>
+    <nav id="navigation" hidden>
+        <button id="restart">Restart</button>
+        <button id="close-menu">Close</button>
+    </nav>
+    <form id="memory-form">
+        <div class="routes">
+            <span class="label">from</span>
+            <input
+                id="from-name"
+                aria-label="From: person or place"
+                placeholder="Name / place"
+                maxlength="100"
+            />
+            <input id="from-place" aria-label="From location" placeholder="Location" maxlength="100" />
+            <span class="label">to</span>
+            <input id="to-name" aria-label="To: person or place" placeholder="Name / place" maxlength="100" />
+            <input id="to-place" aria-label="To location" placeholder="Location" maxlength="100" />
+        </div>
+        <div class="customs">
+            <span class="label">
+                Customs
+                <br />
+                Form
+            </span>
+            <div>
+                <input
+                    id="caption"
+                    aria-label="Customs Form: object caption"
+                    placeholder="Caption"
+                    required
+                    maxlength="300"
+                />
+                <small id="metadata">Object details to be confirmed</small>
+            </div>
+        </div>
+        <div class="description">
+            <h2>Memory Description</h2>
+            <div id="paper">
+                <div id="short" class="copy" tabindex="0"></div>
+                <div id="sticker">
+                    <div id="long" class="copy peel-top" tabindex="0"></div>
+                </div>
+                <button type="button" id="peel" aria-label="Peel away the exhibition description">↗</button>
+                <template data-archive="editor"></template>
+            </div>
+            <template data-archive="actions"></template>
+        </div>
+    </form>
+    <div
+        id="stage"
+        tabindex="0"
+        role="region"
+        aria-roledescription="carousel"
+        aria-label="Memories. Swipe left or right, or use arrow keys."
+    >
+        <div class="scene">
+            <div class="cube" id="cube">
+                <div class="face top"></div>
+                <div class="face front"></div>
+                <div class="face right"></div>
+                <div class="face back"></div>
+                <div class="face left"></div>
+                <div class="face bottom"><template data-archive="write"></template></div>
+            </div>
+        </div>
+    </div>
+    <template data-archive="back"></template>
+    <p id="announcement" class="sr" aria-live="polite"></p>
+</section>
