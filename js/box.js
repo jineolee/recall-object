@@ -136,13 +136,37 @@ export function initBox($, closeMenu) {
         $('announcement').textContent = 'Tap the parcel to continue.';
     }
 
-    function showInvitation(keyboard = false) {
+    async function showInvitation(keyboard = false) {
         if (!$('archive').hidden) return;
         $('work').querySelector('header').inert = $('stage').inert = true;
         closeMenu();
-        $('you').hidden = false;
+        const screen = $('you'), button = $('write');
+        screen.hidden = false;
+        if (!reduceMotion.matches && screen.animate) {
+            button.inert = true;
+            // The track has stopped. Hold the empty belt before covering the whole sheet.
+            const pause = 1500, slide = 2000, fade = 1500;
+            const timing = { easing: 'ease-in-out', fill: 'backwards' };
+            const reveal = (element, delay) => element.animate(
+                [{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: fade, delay }
+            );
+            screen.animate(
+                [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }],
+                { ...timing, delay: pause, duration: slide }
+            );
+            reveal(screen.querySelector('h1'), pause + slide);
+            motion = reveal(button, pause + slide + 500);
+            try {
+                await motion.finished;
+            } catch (error) {
+                if (error.name === 'AbortError') return;
+                throw error;
+            }
+            motion = null;
+        }
+        button.inert = false;
         $('announcement').textContent = 'You’ve got a parcel';
-        if (keyboard) $('write').focus({preventScroll: true});
+        if (keyboard) button.focus({preventScroll: true});
     }
 
     parcel.onclick = async (event) => {
@@ -209,6 +233,8 @@ export function initBox($, closeMenu) {
         previous?.remove();
         previous = null;
         sheet.style.removeProperty('transform');
+        $('you').getAnimations?.({ subtree: true }).forEach(animation => animation.cancel());
+        $('write').inert = false;
         $('you').hidden = true;
         $('work').querySelector('header').inert = $('stage').inert = sheet.inert = false;
         index = 0;

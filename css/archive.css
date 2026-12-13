@@ -121,7 +121,6 @@
     font-size: 20px;
     line-height: 1.2;
 }
-#submit-entry small { font-size: clamp(10px,2.7vw,12px) }
 #save-error { padding: 4px 5%; color: #942110; font-size: 12px }
 #editor .details { height: clamp(112px,21cqh,150px) }
 #editor .types { justify-content: space-between; line-height: 1.25 }

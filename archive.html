@@ -16,8 +16,8 @@
             <div class="declaration" data-block="customs">
                 <h2>Customs Declaration</h2>
                 <div class="goods">
-                    <label>Contents<input name="contents" maxlength="100" required pattern=".*\S.*"></label>
-                    <label>Quantity<input name="quantity" inputmode="numeric" pattern="[1-9][0-9]{0,5}" maxlength="6"></label>
+                    <label>Contents *<input name="contents" maxlength="100" required pattern=".*\S.*"></label>
+                    <label>Quantity<input name="quantity" maxlength="100"></label>
                 </div>
                 <div class="details">
                     <div class="types">
@@ -34,18 +34,17 @@
                 </div>
             </div>
             <div class="story" data-block="story">
-                <h2>Memory Description</h2>
+                <h2>Memory Description *</h2>
                 <textarea name="memoryDescription" aria-label="Memory description" placeholder="How was your memory recalled?" required maxlength="300"></textarea>
                 <small id="counter">0 / 300</small>
             </div>
             <div class="classification" data-block="senses">
-                <div>Sensory Classification <small>*Select all that apply</small></div>
-                <div id="choices"></div>
+                <div>Sensory Classification * <small>Select at least one</small></div>
+                <div id="choices" role="group" aria-label="Sensory Classification: select at least one"></div>
             </div>
             <div id="save-error" role="alert" hidden></div>
             <button id="submit-entry" type="submit" name="publicConsent" value="true">
                 <span id="submit-label">Submit</span>
-                <small>By submitting, you agree to share this entry publicly.</small>
             </button>
         </form>
         <section id="archive-all" aria-label="Archive All" hidden>

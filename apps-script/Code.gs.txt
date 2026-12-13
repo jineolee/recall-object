@@ -83,8 +83,7 @@ function record_(data, now) {
     throw Error('sensoryClassification');
   const type = field('type', 12);
   if (!['','Gift','Merchandise','Other'].includes(type)) throw Error('type');
-  const qty = data.quantity == null ? '' : String(data.quantity).trim();
-  if (qty && !/^[1-9][0-9]{0,5}$/.test(qty)) throw Error('quantity');
+  const qty = field('quantity', 100);
   return [
     'RO-' + Utilities.getUuid(), now.toISOString(),
     Utilities.formatDate(now, zone, 'yyyy-MM-dd'), Utilities.formatDate(now, zone, 'HH:mm'), zone,

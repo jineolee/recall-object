@@ -76,7 +76,9 @@ function receipt(template, entry) {
     const card = template.content.firstElementChild.cloneNode(true);
     for (const field of card.querySelectorAll('[data-value]')) {
         const key = field.dataset.value;
-        field.textContent = key === 'id' ? entry.id.slice(0, 11).toUpperCase() : entry[key];
+        if (key === 'id') field.textContent = entry.id.slice(0, 11).toUpperCase();
+        else if (key === 'other' && entry.type && entry.type !== 'Other') field.remove();
+        else field.textContent = String(entry[key] ?? '').trim() || 'unknown';
     }
     const [year, month, day] = entry.localDate.split('-');
     const [hour, minute] = entry.localTime.split(':');
@@ -96,7 +98,13 @@ function receipt(template, entry) {
         item.classList.toggle('marked', entry.sensoryClassification.includes(name));
         card.querySelector('.card-senses div').append(item);
     }
-    draw(card.querySelector('canvas'), entry.signature);
+    const canvas = card.querySelector('canvas');
+    if (entry.signature?.some(stroke => stroke.length)) draw(canvas, entry.signature);
+    else {
+        const blank = document.createElement('b');
+        blank.textContent = 'unknown';
+        canvas.replaceWith(blank);
+    }
     return card;
 }
 
@@ -111,7 +119,8 @@ function fitCards(records) {
 // Move each printed section independently, crossfading the type instead of rotating it sideways.
 async function fold(form, card) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !form.animate) return;
-    const options = {duration:1200, delay:400, easing:'cubic-bezier(.65,0,.35,1)', fill:'backwards'};
+    // Keep the outgoing blocks invisible while the other receipts arrive.
+    const options = {duration:1200, delay:400, easing:'cubic-bezier(.65,0,.35,1)', fill:'both'};
     const animations = [];
     for (const source of form.querySelectorAll('[data-block]')) {
         const target = card.querySelector('[data-block="' + source.dataset.block + '"]');
