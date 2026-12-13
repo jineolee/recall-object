@@ -1,24 +1,88 @@
-<!-- Writing controls inserted into the shared shipping form in box.html. -->
-<template id="archive-editor">
-    <textarea
-        id="writing"
-        aria-label="Your memory description"
-        placeholder="write..."
-        required
-        maxlength="10000"
-        hidden
-    ></textarea>
-</template>
-
-<template id="archive-actions">
-    <button id="complete" type="submit" hidden>Complete</button>
-    <p id="feedback" role="status" hidden></p>
-</template>
-
 <template id="archive-write">
-    <button id="write" type="button">write</button>
-</template>
-
-<template id="archive-back">
-    <button id="leave-writing" type="button" hidden>Return to the box</button>
+    <section id="you" hidden>
+        <h1>You’ve<br>got<br>a<br>parcel</h1>
+        <button id="write" type="button">What is it?</button>
+    </section>
+    <section id="archive" hidden>
+        <form id="editor" hidden>
+            <div class="routes" data-block="address">
+                <span class="label">from</span>
+                <input name="fromName" aria-label="From name" placeholder="Name" maxlength="100">
+                <input name="fromPlace" aria-label="From place" placeholder="Place" maxlength="100">
+                <span class="label">to</span>
+                <input name="toName" aria-label="To name" placeholder="Name" maxlength="100">
+                <input name="toPlace" aria-label="To place" placeholder="Place" maxlength="100">
+            </div>
+            <div class="declaration" data-block="customs">
+                <h2>Customs Declaration</h2>
+                <div class="goods">
+                    <label>Contents<input name="contents" maxlength="100" required pattern=".*\S.*"></label>
+                    <label>Quantity<input name="quantity" inputmode="numeric" pattern="[1-9][0-9]{0,5}" maxlength="6"></label>
+                </div>
+                <div class="details">
+                    <div class="types">
+                        <label><input type="radio" name="type" value="Gift">Gift</label>
+                        <label><input type="radio" name="type" value="Merchandise">Merchandise</label>
+                        <label><input type="radio" name="type" value="Other">Other</label>
+                        <input name="other" aria-label="Specify other" placeholder="(Please specify)" maxlength="100" disabled>
+                    </div>
+                    <div class="sign">
+                        Signature <button type="button" id="clear-sign" hidden>Clear</button>
+                        <small>This entry will be public. Draw a symbol, not your real signature.</small>
+                        <canvas id="drawing" width="600" height="280" aria-label="Draw a personal mark"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="story" data-block="story">
+                <h2>Memory Description</h2>
+                <textarea name="memoryDescription" aria-label="Memory description" placeholder="How was your memory recalled?" required maxlength="300"></textarea>
+                <small id="counter">0 / 300</small>
+            </div>
+            <div class="classification" data-block="senses">
+                <div>Sensory Classification <small>*Select all that apply</small></div>
+                <div id="choices"></div>
+            </div>
+            <div id="save-error" role="alert" hidden></div>
+            <button id="submit-entry" type="submit" name="publicConsent" value="true">
+                <span id="submit-label">Submit</span>
+                <small>By submitting, you agree to share this entry publicly.</small>
+            </button>
+        </form>
+        <section id="archive-all" aria-label="Archive All" hidden>
+            <div id="records"></div>
+            <div id="list-status" role="status"></div>
+            <button id="retry" hidden>Retry</button>
+        </section>
+    </section>
+    <template id="label-card">
+        <article class="receipt">
+            <div class="postmark">
+                <img src="assets/koreapost-logo.svg" alt="Korea Post">
+                <img src="assets/koreapost-barcode.svg" alt="">
+                <img src="assets/ems-logo.svg" alt="EMS">
+                <span>Item No. <b data-value="id"></b></span>
+                <div class="date">
+                    <div class="date-title">Date &amp; Time posted</div>
+                    <div class="date-head"><span>Year</span><span>Month</span><span>Day</span><span>Hour</span><span>M</span></div>
+                    <div class="digits"></div>
+                </div>
+            </div>
+            <div class="addresses" data-block="address">
+                <span>from</span><b data-value="fromName"></b><b data-value="fromPlace"></b>
+                <span>to</span><b data-value="toName"></b><b data-value="toPlace"></b>
+            </div>
+            <div class="declaration" data-block="customs">
+                <h2>Customs Declaration</h2>
+                <div class="goods"><div>Contents<b data-value="contents"></b></div><div>Quantity<b data-value="quantity"></b></div></div>
+                <div class="details">
+                    <div class="types"><span>Gift</span><span>Merchandise</span><span>Other</span><b data-value="other"></b></div>
+                    <div class="sign">Signature<small>I certify that the above information is true and correct.</small>
+                        <canvas width="360" height="168"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="story" data-block="story"><h2>Memory Description</h2><b data-value="memoryDescription"></b></div>
+            <div class="card-senses" data-block="senses">Sensory Classification<div></div></div>
+        </article>
+    </template>
 </template>

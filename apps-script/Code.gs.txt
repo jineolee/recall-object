@@ -1,0 +1,127 @@
+// Recall Objects — paste into Code.gs in the spreadsheet's Apps Script editor.
+// Run setup once from the editor before deploying the web app.
+const columns = 'ID Timestamp LocalDate LocalTime Timezone FromName FromPlace ToName ToPlace Contents Quantity Type Other Signature MemoryDescription SensoryClassification Status'.split(' ');
+const senses = ['Sight', 'Taste', 'Smell', 'Sound', 'Touch'];
+
+function setup() {
+  const book = SpreadsheetApp.getActiveSpreadsheet();
+  if (!book) throw Error('Open Apps Script from the spreadsheet.');
+  archive_(book);
+  PropertiesService.getScriptProperties().setProperty('ARCHIVE_ID', book.getId());
+  console.log('Archive ready');
+}
+
+function archive_(book) {
+  if (!book) {
+    const id = PropertiesService.getScriptProperties().getProperty('ARCHIVE_ID');
+    if (!id) throw Error('Run setup first.');
+    book = SpreadsheetApp.openById(id);
+  }
+  const sheet = book.getSheetByName('Archive');
+  if (!sheet) throw Error('Missing sheet: Archive');
+  const headers = sheet.getRange(1, 1, 1, columns.length).getDisplayValues()[0];
+  columns.forEach((key, i) => {
+    if (headers[i].trim() !== key) throw Error('Expected ' + key + ' in ' + String.fromCharCode(65+i) + '1');
+  });
+  return sheet;
+}
+
+function json_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+// GET /exec — newest first. Only published display fields leave the sheet.
+function doGet() {
+  try {
+    const sheet = archive_();
+    const count = sheet.getLastRow() - 1;
+    const rows = count > 0 ? sheet.getRange(2, 1, count, columns.length).getDisplayValues() : [];
+    const entries = rows.reverse().filter(r => r[0] && r[16] === 'Published').map(r => ({
+      id: r[0], localDate: r[2], localTime: r[3],
+      fromName: r[5], fromPlace: r[6], toName: r[7], toPlace: r[8],
+      contents: r[9], quantity: r[10], type: r[11], other: r[12],
+      signature: parseDrawing_(r[13]), memoryDescription: r[14],
+      sensoryClassification: r[15].split(',').map(v => v.trim()).filter(v => senses.includes(v))
+    }));
+    return json_({ok:true, entries});
+  } catch (err) {
+    console.error(err.message);
+    return json_({ok:false, error:'Archive unavailable. Check setup and headers.'});
+  }
+}
+
+function parseDrawing_(value) {
+  try { return drawing_(JSON.parse(value || '[]')); } catch (_) { return []; }
+}
+
+// Optional public doodle: an array of strokes, each containing normalized [x,y] points.
+function drawing_(strokes) {
+  if (!Array.isArray(strokes) || strokes.length > 100) throw Error('signature');
+  let size = 0;
+  return strokes.map(stroke => {
+    if (!Array.isArray(stroke) || (size += stroke.length) > 2000) throw Error('signature');
+    return stroke.map(point => {
+      if (!Array.isArray(point) || point.length !== 2 ||
+          !point.every(n => Number.isFinite(n) && n >= 0 && n <= 1)) throw Error('signature');
+      return point.map(n => Math.round(n * 10000) / 10000);
+    });
+  });
+}
+
+function record_(data, now) {
+  function field(key, max, required) {
+    const value = data[key] == null ? '' : data[key];
+    if (typeof value !== 'string') throw Error(key);
+    const clean = value.trim();
+    if ((required && !clean) || clean.length > max) throw Error(key);
+    return clean;
+  }
+  const zone = field('timezone', 80, true);
+  if (!/^[A-Za-z0-9_+/-]+$/.test(zone)) throw Error('timezone');
+  const selected = data.sensoryClassification;
+  if (!Array.isArray(selected) || !selected.length || !selected.every(v => senses.includes(v)))
+    throw Error('sensoryClassification');
+  const type = field('type', 12);
+  if (!['','Gift','Merchandise','Other'].includes(type)) throw Error('type');
+  const qty = data.quantity == null ? '' : String(data.quantity).trim();
+  if (qty && !/^[1-9][0-9]{0,5}$/.test(qty)) throw Error('quantity');
+  return [
+    'RO-' + Utilities.getUuid(), now.toISOString(),
+    Utilities.formatDate(now, zone, 'yyyy-MM-dd'), Utilities.formatDate(now, zone, 'HH:mm'), zone,
+    field('fromName', 100), field('fromPlace', 100), field('toName', 100), field('toPlace', 100),
+    field('contents', 100, true), qty, type, type === 'Other' ? field('other', 100) : '',
+    JSON.stringify(drawing_(data.signature || [])), field('memoryDescription', 300, true),
+    senses.filter(v => selected.includes(v)).join(', '), 'Published'
+  ];
+}
+
+// POST /exec — text/plain JSON, with publicConsent:true and the browser's IANA timezone.
+function doPost(e) {
+  let row;
+  try {
+    const body = e.postData.contents;
+    if (!body || body.length > 80000) throw Error('size');
+    const data = JSON.parse(body);
+    if (data.publicConsent !== true) throw Error('consent');
+    row = record_(data, new Date());
+  } catch (_) {
+    return json_({ok:false, error:'Invalid submission or missing public consent.'});
+  }
+  const lock = LockService.getScriptLock();
+  try {
+    if (!lock.tryLock(8000)) return json_({ok:false, error:'Busy. Please try again.'});
+    const sheet = archive_();
+    const next = sheet.getLastRow() + 1;
+    if (next > sheet.getMaxRows()) sheet.insertRowsAfter(sheet.getMaxRows(), 100);
+    // Keep time strings intact and prevent spreadsheet formulas in user input.
+    const values = row.map(v => /^[=+@'-]/.test(v) ? "'" + v : v);
+    sheet.getRange(next, 1, 1, columns.length).setNumberFormat('@').setValues([values]);
+    SpreadsheetApp.flush();
+    return json_({ok:true, id:row[0], localDate:row[2], localTime:row[3]});
+  } catch (err) {
+    console.error(err.message);
+    return json_({ok:false, error:'Could not save. Check setup and headers.'});
+  } finally {
+    if (lock.hasLock()) lock.releaseLock();
+  }
+}

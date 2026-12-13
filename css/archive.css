@@ -1,67 +1,225 @@
-.face button {
-    position: relative;
-    background: transparent;
-    border: 1px solid var(--blue);
-    font: 24px 'IBM Plex Sans Condensed', sans-serif;
-    padding: 6px 24px
+#you { z-index: 21; display: grid; place-items: center; padding-bottom: 64px }
+#you h1 {
+    margin: 0;
+    text-align: center;
+    font: 400 min(45.8vw, 24dvh)/.8 'Stint Ultra Condensed', serif;
+    letter-spacing: -.05em
 }
 
-#writing {
-    resize: none;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: transparent;
-    padding: 12px 16px;
-    line-height: 1.5;
-    border-radius: 0
+#archive {
+    position: absolute;
+    inset: 40px 0 0;
+    container: archive / size;
+    z-index: 3;
+    overflow: hidden;
+    background: #c2aa88;
+    isolation: isolate;
 }
-
-#complete {
-    background: none;
-    border: 1px solid var(--blue);
-    width: calc(100% - 32px);
-    margin: 8px 16px;
-    font: 24px 'IBM Plex Sans Condensed', sans-serif
+#archive::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('../assets/box-side.png') center/cover;
+    mix-blend-mode: multiply;
+    opacity: .3;
 }
-
-#feedback {
-    margin: 4px 16px 12px;
-    font-size: 13px
+#editor, #archive-all {
+    position: absolute;
+    inset: 0;
+    overscroll-behavior: contain;
 }
-
-.editing #memory-form {
-    flex: 1;
+#editor {
+    overflow: hidden;
     display: flex;
     flex-direction: column;
-    min-height: 0
-}
-
-.editing .description {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    min-height: 0
-}
-
-.editing #paper {
-    flex: 1;
-    height: auto;
-    min-height: 90px
-}
-
-.editing #stage {
-    display: none
-}
-
-.editing #leave-writing {
     background: var(--paper);
+    font-size: min(4.05vw,16px);
+}
+#editor>* { flex-shrink: 0 }
+#editor input:not([type]), #editor textarea {
+    font: 20px/1.35 AbiDonggyeong, sans-serif;
+    color: var(--blue);
+}
+#editor input::placeholder, #editor textarea::placeholder {
+    font: 16px 'IBM Plex Sans KR', sans-serif;
+}
+#editor .routes input { padding-block: 0 }
+.declaration { background: #bed9c8; border: 1px solid; border-top: 0 }
+.declaration h2 { background: #60ac7b }
+.goods, .details { display: grid; grid-template-columns: 59% 41%; min-height: 0 }
+.goods { border-bottom: 1px solid }
+.goods>:first-child, .details>:first-child { border-right: 1px solid }
+#editor .goods label { line-height: 30px; text-indent: 15px }
+#editor .goods input { font-size: 18px; padding-inline: 10px; display: block; border-top: 1px solid; height: clamp(34px,6.7dvh,52px) }
+.details { grid-template-columns: 1fr 1fr }
+#editor .details>div { padding: 10px 4vw }
+.types, .sign { display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+#editor .types { gap: clamp(3px,.7dvh,8px) }
+#editor label:not(.goods label) { display: flex; align-items: center; gap: 8px; cursor: pointer }
+#editor input:is([type=checkbox],[type=radio]), .receipt .types span::before, .card-senses span::before {
+    appearance: none;
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    padding: 0;
+    border: 1px solid var(--blue);
+    margin: 0;
+    flex: none;
+    cursor: pointer;
+}
+#editor input:checked, .receipt .marked { position: relative }
+#editor input:checked::after, .receipt .marked::after {
+    content: '';
+    background: url('../assets/Check.svg') center/contain no-repeat;
+    position: absolute;
+    width: 2em;
+    height: 1.65em;
+    left: -.2em;
+    bottom: 0;
+    pointer-events: none;
+}
+#editor input[name=other] { border: 1px solid; padding: 0 5px; height: 28px; width: 92%; align-self: end }
+#editor input[name=other]::placeholder { font-size: 11px }
+.sign { position: relative }
+.sign small { font-size: .6em; line-height: 1.2; margin-top: .5em }
+.sign canvas { display: block; margin: auto; width: 100%; min-height: 0; object-fit: contain }
+#editor .sign {
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+#editor.signing { overflow-y: hidden }
+#drawing { touch-action: none; cursor: crosshair; flex: 1; object-fit: fill }
+#clear-sign { position: absolute; right: 8%; top: 8px; font-size: 12px; background: none; border: 0; text-decoration: underline }
+.story { background: var(--paper); min-height: 0; display: flex; flex-direction: column }
+#editor .story { border-inline: 1px solid; flex: 1 1 0 }
+#editor textarea {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    width: 100%; flex: 1; min-height: 0; resize: none;
+    background: transparent; border: 0; padding: 9px 15px; border-radius: 0;
+}
+#editor textarea::placeholder { font-size: 22px }
+#counter { font-size: 11px; align-self: end; padding: 0 14px 4px }
+#editor .classification { border-top: 1px solid }
+#choices {
+    height: auto; border: 0;
+    display: grid; grid-template-columns: repeat(3,1fr);
+    padding: clamp(9px,1.6dvh,16px) 6%; gap: 9px 0;
+}
+#submit-entry {
+    display: grid;
+    place-content: center;
+    gap: 2px;
+    background: var(--blue);
     border: 0;
-    padding: 8px;
-    font-size: 12px
+    color: white;
+    height: clamp(48px,9.2cqh,64px);
+    font-size: 20px;
+    line-height: 1.2;
 }
-
-
-.editing #peel {
-    display: none
+#submit-entry small { font-size: clamp(10px,2.7vw,12px) }
+#save-error { padding: 4px 5%; color: #942110; font-size: 12px }
+#editor .details { height: clamp(112px,21cqh,150px) }
+#editor .types { justify-content: space-between; line-height: 1.25 }
+#editor .sign small { font-size: 10px }
+@container archive (max-height: 610px) {
+    #editor { font-size: min(4vw,14px) }
+    #editor .routes>* { height: 27px }
+    #editor h2, #editor .goods label, #editor .classification>div {
+        height: 25px;
+        line-height: 24px;
+        font-size: 14px;
+    }
+    #editor .goods label { height: auto }
+    #editor .goods input { height: 31px }
+    #editor .details>div { padding-block: 5px }
+    #editor .types { gap: 2px }
+    #editor input[name=other] { height: 24px }
+    #choices { padding-block: 7px; row-gap: 5px; font-size: 14px }
+    #editor textarea { padding-block: 3px; line-height: 1.2 }
+    #editor textarea::placeholder { font-size: 16px }
+    #counter { padding-bottom: 0 }
 }
+@container archive (max-height: 475px) {
+    #editor .routes>* { height: 24px; padding-block: 0 }
+    #editor .details { height: 96px }
+    #editor .types { font-size: 13px }
+    #editor .classification>div { height: 21px }
+    #choices { padding-block: 4px; row-gap: 1px; line-height: 1.25 }
+    #submit-entry { height: 41px; font-size: 17px }
+    #counter { display: none }
+}
+#archive-all { overflow-y: auto; padding: 4%; text-align: center; color: #20180f }
+#records { container-type: inline-size; text-align: left; color: var(--blue) }
+#list-status:not(:empty) { margin: 12vh auto 16px; max-width: 26ch }
+#retry { background: var(--paper); border: 1px solid; padding: 8px 20px }
+.receipt {
+    background: #f6f6f6;
+    margin-bottom: 4.4cqw;
+    width: 100%;
+    height: 67cqw;
+    padding: 2.3cqw 2.9cqw;
+    display: grid;
+    grid-template-columns: 50% 50%;
+    grid-template-rows: 18% 30% 30% 22%;
+    font-size: 1.75cqw;
+    line-height: 1.2;
+    --edge: max(.5px,.15cqw) solid var(--blue);
+}
+.receipt>* { min-width: 0 }
+.receipt b {
+    display: block; font: 2.25cqw/1.18 AbiDonggyeong,sans-serif;
+    overflow: auto; overflow-wrap: anywhere; white-space: pre-wrap;
+    scrollbar-width: none; min-height: 0; min-width: 0;
+}
+.postmark { grid-column: span 2; position: relative; font-size: 1.35cqw }
+.postmark img, .postmark>span, .date { position: absolute }
+.postmark img:first-child { width: 11%; top: 2% }
+.postmark img:nth-child(2) { width: 25%; left: 13%; top: 27% }
+.postmark img:nth-child(3) { width: 61.5%; right: 0; top: 0; height: auto }
+.postmark>span { bottom: 6%; font-size: 1.1cqw }
+.postmark b { font: inherit }
+.date {
+    right: 0; bottom: 0; width: 45%; height: 75%;
+    border: var(--edge); border-bottom: none;
+    display: grid;
+    grid-template-columns: 64.5% 35.5%;
+    grid-template-rows: repeat(3, 1fr);
+    font-size: 1.32cqw;
+    line-height: 1;
+}
+.date>div { grid-column: 1; display: grid; border-right: var(--edge) }
+.date-title { padding-left: 1.35cqw; align-items: center }
+.date-head { grid-template-columns: 4fr repeat(4, 2fr); border-top: var(--edge) }
+.date span { display: grid; place-items: center }
+.date span+span { border-left: var(--edge) }
+.digits {
+    grid-template-columns: repeat(8, 1fr) 4fr;
+    border-top: var(--edge);
+    font: 1.85cqw/1 AbiDonggyeong, sans-serif;
+}
+.date::after { content: ''; grid-area: 3 / 2; border-top: var(--edge) }
+.addresses {
+    background: #d6d6e8;
+    display: grid; grid-template-columns: 10% 90%; grid-template-rows: repeat(4,25%);
+    border: var(--edge);
+}
+.addresses span { grid-row: span 2; background: var(--blue); color: white; display: grid; place-items: center; font-size: .8em }
+.addresses b { padding: .85cqw 1cqw }
+.addresses b:nth-of-type(odd) { border-bottom: .1cqw dashed }
+.addresses b:nth-of-type(2) { border-bottom: var(--edge) }
+.receipt .declaration { grid-column: 1; grid-row: 3/5; display: grid; grid-template-rows: 14% 40% 46%; border: var(--edge); border-top: none }
+.receipt h2 { font: inherit; line-height: 4.3cqw; padding: 0 1.4cqw; border-bottom: var(--edge) }
+.receipt .goods>* { padding: 1cqw; min-width: 0; overflow: hidden }
+.receipt .goods b { border-top: var(--edge); margin: 1cqw -1cqw 0; padding: .5cqw 1cqw; height: 7.5cqw }
+.receipt .details>* { padding: 1.2cqw; overflow: hidden }
+.receipt .story, .card-senses { border: var(--edge); border-left: 0; grid-column: 2; grid-row: 2/4 }
+.receipt .story b { padding: 1.35cqw; flex: 1 }
+.receipt .types span, .card-senses span { display: flex; gap: .8cqw; align-items: center; line-height: 2.7cqw }
+.receipt .types span::before, .card-senses span::before { content: ''; border-width: .12cqw; cursor: default }
+.card-senses { grid-row: 4; background: var(--paper); border-top: none; padding: 1cqw 1.4cqw }
+.card-senses div { display: grid; grid-template-columns: repeat(3,1fr); border-top: var(--edge); margin-top: .8cqw; padding-top: .7cqw }

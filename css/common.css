@@ -82,6 +82,18 @@ header button {
     padding: 4px
 }
 
+#menu-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    touch-action: none
+}
+
+#menu[aria-expanded="true"] {
+    position: relative;
+    z-index: 20
+}
+
 nav {
     position: absolute;
     z-index: 20;

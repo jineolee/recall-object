@@ -21,21 +21,25 @@ async function mountWork() {
         slot.replaceWith(source.content.cloneNode(true));
     }
     $('app').append(work);
-    const resetBox = initBox($);
-    $('menu').onclick = () => {
-        const open = $('navigation').hidden;
-        $('navigation').hidden = !open;
-        $('menu').setAttribute('aria-expanded', String(open));
-    };
-    $('close-menu').onclick = () => {
-        $('navigation').hidden = true;
-        $('menu').setAttribute('aria-expanded', 'false');
-    };
+    const menu = $('menu'), navigation = $('navigation');
+    function setMenu(open) {
+        navigation.hidden = $('menu-backdrop').hidden = !open;
+        menu.setAttribute('aria-expanded', String(open));
+    }
+    const closeMenu = () => setMenu(false);
+    const resetBox = initBox($, closeMenu);
+    menu.onclick = () => setMenu(navigation.hidden);
+    $('menu-backdrop').onclick = closeMenu;
+    work.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !navigation.hidden) {
+            closeMenu();
+            menu.focus({preventScroll: true});
+        }
+    });
     $('restart').onclick = () => {
         resetBox();
         work.hidden = true;
         $('intro').hidden = false;
-        $('close-menu').click();
         $('enter').focus();
     };
     return resetBox;

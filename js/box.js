@@ -1,20 +1,28 @@
 import { memories } from './content.js';
 import { initArchive } from './archive.js';
 
-export function initBox($) {
-    const resetArchive = initArchive($, render);
-    let index = 0,
-        peeled = false,
-        drag = null,
-        swipe = null;
-    const rotations = [
-        [-90, 0],
-        [0, 0],
-        [0, -90],
-        [0, -180],
-        [0, -270],
-        [90, -360],
-    ];
+export function initBox($, closeMenu) {
+    const resetArchive = initArchive($, closeMenu);
+    for (const field of $('memory-form').elements) {
+        if (field.tagName === 'INPUT') field.disabled = true;
+    }
+    const sheet = $('memory-form');
+    const track = $('track');
+    const parcel = $('parcel');
+    let index = 0, drag = null, motion = null, previous = null;
+    const photos = memories.map((memory, i) => {
+        const image = new Image();
+        image.src = 'assets/box_' + (i + 1) + '.png';
+        image.alt = memory.title;
+        return image;
+    });
+    for (const sense of ['Sight', 'Taste', 'Smell', 'Sound', 'Touch']) {
+        const item = document.createElement('li');
+        item.textContent = sense;
+        item.setAttribute('role', 'checkbox');
+        item.setAttribute('aria-readonly', 'true');
+        $('senses').append(item);
+    }
     let peelEffect = null,
         peelClips = [],
         peelFrame = 0,
@@ -22,6 +30,7 @@ export function initBox($) {
     const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
     function disposePeel() {
         cancelAnimationFrame(peelFrame);
+        $('peel').classList.remove('is-peeling');
         peelSettling = false;
         drag = null;
         peelEffect?.removeEvents();
@@ -35,7 +44,6 @@ export function initBox($) {
     }
     function resetPeel() {
         disposePeel();
-        peeled = false;
         $('sticker').hidden = false;
         $('peel').hidden = false;
     }
@@ -76,60 +84,99 @@ export function initBox($) {
             else {
                 peelSettling = false;
                 if (complete) finishPeel();
+                else $('peel').classList.remove('is-peeling');
             }
         }
         peelFrame = requestAnimationFrame(tick);
     }
     function render() {
-        resetArchive();
         resetPeel();
-        const m = memories[index],
-            guest = index === 5;
-        $('paper').classList.toggle('has-memory', !guest);
-        $('caption').value = m?.title || '';
-        $('from-place').value = m?.from || '';
-        $('to-place').value = m?.to || '';
-        $('metadata').textContent = guest ? '' : 'Object details to be confirmed';
-        $('metadata').hidden = guest;
-        $('long').textContent = m?.long || '';
-        $('short').textContent =
-            m?.short ||
-            'Think of a sense or an object that takes you back to a particular place or moment.\nDeclare the memory as if it were a parcel and complete the form below.';
-        $('sticker').hidden = guest;
-        $('peel').hidden = guest;
+        const m = memories[index];
+        $('caption').value = m.title;
+        $('from-name').value = m.sender;
+        $('from-name').classList.toggle('long-name', m.sender.length > 10);
+        $('from-place').value = m.from;
+        $('to-name').value = 'Eojin';
+        $('to-place').value = m.to;
+        $('long').textContent = m.description;
         $('long').scrollTop = 0;
-        $('short').scrollTop = 0;
-        $('long').inert = guest;
-        $('short').inert = !guest;
-        const [x, y] = rotations[index];
-        $('cube').style.transform = `translateZ(calc(-1 * var(--half))) rotateX(${x}deg) rotateY(${y}deg)`;
-        $('announcement').textContent = `${index + 1} of 6: ${m?.title || 'Your memory'}`;
-        // Only the visible face's interactive content is available to assistive technology.
-        document.querySelectorAll('.face').forEach((face, i) => {
-            face.inert = i !== index;
-            face.setAttribute('aria-hidden', String(i !== index));
-        });
+        $('stage').scrollTop = 0;
+        for (const item of $('senses').children)
+            item.setAttribute('aria-checked', String(m.senses.includes(item.textContent)));
+        track.style.transform = 'translateY(100%)';
+        parcel.replaceChildren(photos[index]);
+        parcel.disabled = true;
+        parcel.setAttribute('aria-label', 'Send ' + m.title + ' onward');
+        $('announcement').textContent = (index + 1) + ' of ' + memories.length + ': ' + m.title;
     }
-    function move(delta) {
-        index = (index + delta + 6) % 6;
-        render();
+
+    // Commit the end position first so the track stays still between gestures.
+    async function rise(element, from, to, duration, easing) {
+        const transform = y => 'translateY(' + y + '%)';
+        element.style.transform = transform(to);
+        if (reduceMotion.matches || !element.animate) return true;
+        motion = element.animate([{transform: transform(from)}, {transform: transform(to)}], {duration, easing});
+        try {
+            await motion.finished;
+            motion = null;
+            return true;
+        } catch (error) {
+            if (error.name !== 'AbortError') throw error;
+            return false;
+        }
     }
-    function finishPeel() {
+
+    async function finishPeel(keyboard = false) {
+        if ($('peel').hidden || sheet.inert) return;
         disposePeel();
-        peeled = true;
-        $('sticker').hidden = true;
-        $('peel').hidden = true;
-        $('short').inert = false;
-        $('long').inert = true;
-        $('short').focus();
-        $('announcement').textContent = 'The simple memory is revealed.';
+        $('sticker').hidden = $('peel').hidden = true;
+        if (!await rise(track, 100, 0, 1500, 'ease-out')) return;
+        parcel.disabled = false;
+        if (keyboard) parcel.focus({preventScroll: true});
+        $('announcement').textContent = 'Tap the parcel to continue.';
     }
+
+    function showInvitation(keyboard = false) {
+        if (!$('archive').hidden) return;
+        $('work').querySelector('header').inert = $('stage').inert = true;
+        closeMenu();
+        $('you').hidden = false;
+        $('announcement').textContent = 'You’ve got a parcel';
+        if (keyboard) $('write').focus({preventScroll: true});
+    }
+
+    parcel.onclick = async (event) => {
+        if (parcel.disabled) return;
+        parcel.disabled = true;
+        if (!await rise(track, 0, -100, 1500, 'ease-in')) return;
+        if (++index === memories.length) {
+            showInvitation(event.detail === 0);
+            return;
+        }
+
+        // Keep the outgoing label beneath the new one, without copying its IDs.
+        previous = sheet.cloneNode(true);
+        // The parcel has already left. Keep only the stopped belt under the next sheet.
+        previous.querySelector('#parcel').remove();
+        previous.removeAttribute('id');
+        previous.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        previous.inert = sheet.inert = true;
+        sheet.before(previous);
+        render();
+        if (!await rise(sheet, 100, 0, 2000, 'ease-in-out')) return;
+        previous.remove();
+        previous = null;
+        sheet.inert = false;
+        if ($('archive').hidden) $('stage').focus({preventScroll: true});
+    };
+
     $('peel').addEventListener('pointerdown', (e) => {
         if (!e.isPrimary || e.button !== 0 || peelSettling) return;
         if (!buildPeel()) return;
         e.preventDefault();
         drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, x: $('paper').clientWidth, y: 0 };
         $('peel').setPointerCapture(e.pointerId);
+        $('peel').classList.add('is-peeling');
     });
     $('peel').addEventListener('pointermove', (e) => {
         if (!drag || e.pointerId !== drag.id) return;
@@ -150,41 +197,22 @@ export function initBox($) {
     $('peel').addEventListener('pointercancel', (e) => releasePeel(e, true));
     $('peel').addEventListener('lostpointercapture', (e) => releasePeel(e, true));
     $('peel').onclick = (e) => {
-        if (e.detail === 0 || !window.Peel?.supported || reduceMotion.matches) finishPeel();
+        if (e.detail === 0 || !window.Peel?.supported || reduceMotion.matches) finishPeel(e.detail === 0);
     };
     new ResizeObserver(() => {
-        if (peelEffect && !peeled) disposePeel();
+        if (peelEffect) disposePeel();
     }).observe($('paper'));
-    function swipeStart(e) {
-        if (!e.isPrimary || e.target.closest('button,input,textarea')) return;
-        swipe = { x: e.clientX, y: e.clientY };
-    }
-    function swipeEnd(e) {
-        if (!swipe) return;
-        const dx = e.clientX - swipe.x,
-            dy = e.clientY - swipe.y;
-        swipe = null;
-        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) move(dx < 0 ? 1 : -1);
-    }
-    $('stage').addEventListener('pointerdown', (e) => {
-        swipeStart(e);
-        if (swipe) $('stage').setPointerCapture(e.pointerId);
-    });
-    $('stage').addEventListener('pointerup', swipeEnd);
-    $('stage').addEventListener('pointercancel', () => (swipe = null));
-    // Header remains a navigation gesture surface while the writing area occupies the cube.
-    $('work').querySelector('header').addEventListener('pointerdown', swipeStart);
-    $('work').querySelector('header').addEventListener('pointerup', swipeEnd);
-    $('work').addEventListener('keydown', (e) => {
-        if (e.target.matches('input,textarea')) return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            e.preventDefault();
-            move(e.key === 'ArrowRight' ? 1 : -1);
-        }
-    });
 
     return function resetBox() {
+        motion?.cancel();
+        motion = null;
+        previous?.remove();
+        previous = null;
+        sheet.style.removeProperty('transform');
+        $('you').hidden = true;
+        $('work').querySelector('header').inert = $('stage').inert = sheet.inert = false;
         index = 0;
+        resetArchive();
         render();
     };
 }

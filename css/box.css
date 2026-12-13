@@ -8,8 +8,13 @@
 }
 
 
-#memory-form {
-    flex-shrink: 0
+.sheet {
+    isolation: isolate;
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper)
 }
 
 .routes {
@@ -76,15 +81,11 @@ input:disabled {
     padding: 8px 0
 }
 
-.customs small {
-    display: block;
-    font-size: 11px;
-    line-height: 1.3;
-    padding: 2px 15px;
-    opacity: .7
-}
-
 .description {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1;
     background: var(--paper);
     border: 1px solid var(--blue);
     border-top: 0
@@ -93,7 +94,7 @@ input:disabled {
 h2 {
     font-size: 16px;
     font-weight: 400;
-    line-height: 30px;
+    line-height: 29px;
     margin: 0;
     background: #ebaa6e;
     color: #fff;
@@ -101,50 +102,24 @@ h2 {
     border-bottom: 1px solid var(--blue)
 }
 
-#paper {
-    height: clamp(150px, 32dvh, 251px);
-    position: relative;
-    overflow: hidden;
-    background: var(--paper);
-    isolation: isolate
-}
-
 .copy {
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
     -webkit-overflow-scrolling: touch;
-    padding: 10px 16px 20px;
-    line-height: 1.5;
-    letter-spacing: .32px;
+    padding: 8px 22px 16px 15px;
     white-space: pre-line;
     touch-action: pan-y
-}
-
-.copy p {
-    margin: 0 0 14px
-}
-
-#sticker {
-    position: absolute;
-    inset: 0;
-    background: var(--paper);
-    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
-    filter: drop-shadow(-3px 4px 4px #0004)
-}
-
-#long {
-    padding-right: 25px
 }
 
 #peel {
     position: absolute;
     top: 0;
     right: 0;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     border: 0;
-    background: red;
+    background: #F0442C;
     color: white;
     clip-path: polygon(0 0, 100% 0, 100% 100%);
     text-align: right;
@@ -153,118 +128,15 @@ h2 {
     touch-action: none
 }
 
-#stage {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    background: linear-gradient(#0008, #0008), url('../assets/background-silver.jpg') center/cover;
-    touch-action: pan-y;
-    overflow: hidden
-}
-
-.scene {
-    width: var(--size);
-    height: var(--size);
-    perspective: 650px;
-    margin: 12px 0
-}
-
-.cube {
-    width: 100%;
-    height: 100%;
-    position: relative;
-    transform-style: preserve-3d;
-    transition: transform .65s cubic-bezier(.22, .7, .25, 1);
-    transform: translateZ(calc(-1 * var(--half))) rotateX(-90deg)
-}
-
-.face {
-    position: absolute;
-    inset: 0;
-    border: 1px solid #b08c60;
-    background: url('../assets/box-side.png') center/cover;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center
-}
-
-.top {
-    transform: rotateX(90deg) translateZ(var(--half));
-    background-image: url('../assets/top.png')
-}
-
-.front {
-    transform: translateZ(var(--half));
-    background-image: url('../assets/front.png')
-}
-
-.right {
-    transform: rotateY(90deg) translateZ(var(--half));
-    background-image: url('../assets/right.png')
-}
-
-.back {
-    transform: rotateY(180deg) translateZ(var(--half));
-    background-image: url('../assets/back.png')
-}
-
-.left {
-    transform: rotateY(-90deg) translateZ(var(--half));
-    background-image: url('../assets/left.png')
-}
-
-.bottom {
-    transform: rotateX(-90deg) translateZ(var(--half));
-    background-image: url('../assets/box-bottom.png')
-}
-
-
-@media(max-height:620px) {
-    :root {
-        --size: min(40vw, 24dvh)
-    }
-
-    #paper {
-        height: 27dvh
-    }
-
-    .customs {
-        min-height: 62px
-    }
-}
-
-
-.routes input {
-    font-size: 14px;
-    padding-left: 10px;
-    padding-right: 6px
-}
-
 /* The bottom edge of To joins Customs Form in blue. */
 .routes .label:nth-child(4) {
     border-bottom-color: var(--blue)
 }
 
-/* The blue memory sheet sits beneath the beige exhibition sticker. */
-#paper.has-memory {
-    background: var(--blue)
-}
-
-#paper.has-memory #short {
-    color: #fff
-}
-
 /* Peel.js from the kodai project; gestures belong only to the corner handle. */
 #sticker {
-    background: transparent;
-    clip-path: none;
-    filter: none;
+    position: absolute;
+    inset: 0;
     opacity: 1
 }
 
@@ -275,7 +147,20 @@ h2 {
 }
 
 #sticker .peel-back {
-    background-color: var(--paper)
+    background-color: transparent
+}
+
+#sticker .peel-back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: #F0442C;
+    border-top-left-radius: 1rem
+}
+
+#peel.is-peeling {
+    opacity: 0;
+    cursor: grabbing
 }
 
 #sticker .peel-bottom {
@@ -285,4 +170,108 @@ h2 {
 
 #peel {
     z-index: 5
+}
+@font-face {
+    font-family: 'AbiDonggyeong';
+    src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_five@.2.0/UhBeeDongKyung.woff') format('woff');
+    font-weight: normal;
+    font-display: swap;
+}
+
+#stage, .paper {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    isolation: isolate;
+    outline: none
+}
+
+.sheet input:disabled, .copy {
+    font: min(5.1vw, 20px)/1.55 'AbiDonggyeong', sans-serif;
+    letter-spacing: -.01em
+}
+.routes { border-top: 1px solid; border-right: 1px solid }
+.routes input { padding: 0 3px 0 min(3.8vw, 15px) }
+.customs input { padding-block: 0 }
+.routes input.long-name:disabled { font-size: min(4.45vw, 18px) }
+.conveyor, .conveyor::after, .track {
+    position: absolute;
+    inset: 0
+}
+/* Only the belt is cropped; the folded sticker can pass over the classification. */
+#stage { overflow: hidden }
+.paper { z-index: 1; overflow: visible }
+.conveyor { background: #252525; isolation: isolate; overflow: hidden }
+.conveyor::after {
+    content: '';
+    background: url('../assets/belt_side.png') center/100% max(100%, 178vw) no-repeat;
+    pointer-events: none
+}
+.track {
+    display: grid;
+    place-items: center;
+    transform: translateY(100%);
+}
+.track::before {
+    content: '';
+    position: absolute;
+    inset: -100% 8%;
+    background: url('../assets/belt_seemless.png') center/100% auto repeat-y;
+    z-index: -1
+}
+#parcel {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border: 0;
+    background: none;
+    padding: 0;
+    width: 58%;
+    height: auto;
+    aspect-ratio: 1;
+    max-height: 88%;
+    -webkit-tap-highlight-color: transparent
+}
+#parcel img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none }
+.classification { border: 1px solid; border-top: none; font-size: min(4.1vw, 16px) }
+.classification>div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 30px;
+    padding: 0 6% 0 4%;
+    border-bottom: 1px solid
+}
+.classification small { font-size: .625em }
+.classification ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 11% 0 6%;
+    height: min(13dvh, 92px);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-content: center;
+    row-gap: 9px
+}
+.classification li { display: flex; gap: 8px; align-items: center }
+.classification li::before {
+    content: '';
+    width: 10px;
+    height: 10px;
+    border: 1px solid
+}
+.classification li[aria-checked=true] { position: relative }
+.classification li[aria-checked=true]::after {
+    content: '';
+    position: absolute;
+    bottom: calc(50% - 6px);
+    left: -3px;
+    width: 34px;
+    height: 28px;
+    background: url('../assets/Check.svg') center/contain no-repeat
+}
+@media(max-height: 540px) {
+    #stage { overflow-y: auto }
+    .sheet { min-height: 445px }
+    .customs { min-height: 60px }
 }
