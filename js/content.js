@@ -17,7 +17,7 @@ export const memories = [
     {
         title: 'Chai Tea', sender: 'Cafeteria', from: 'India', to: 'South Korea',
         senses: ['Taste'],
-        description: "Drinking Dejava reminds me of the chai served at my school in India and the kindness of a cafeteria staff member who always saved me a cup, even though I wasn't a boarding student.",
+        description: "Drinking Tejava reminds me of the chai served at my school in India and the kindness of a cafeteria staff member who always saved me a cup, even though I wasn't a boarding student.",
     },
     {
         title: 'Calla lilies', sender: 'Kodaikanal', from: 'India', to: 'South Korea',
